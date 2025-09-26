@@ -72,6 +72,8 @@ $(document).ready(function () {
             } else {
                 alert(res.message);
             }
+            $("body").removeClass("login-register").addClass("main-page");
+ 
 
             cargarPosts();
         }, "json");
@@ -143,6 +145,59 @@ $(document).ready(function () {
             $(this).removeClass("active");
         }
     });
+
+
+        // Abrir modal recursos
+$(document).on("click", ".btn-don", function () {
+    $("#modal-recursos").addClass("active");
+    $("#siniestro_id").val(siniestroId); 
+    $("#recursos-form")[0].reset();           
+    $("#recursos_id").val(""); 
+});
+
+    // cerrar modal recursos
+    $("#cerrar-modal-recursos").click(function () {
+        $("#modal-recursos").removeClass("active");
+    });
+
+    // Cerrar
+    $("#modal-recursos").click(function (e) {
+        if (e.target === this) {
+            $(this).removeClass("active");
+        }
+    });
+
+
+    //guardar recurso
+$("#recursos-form").submit(function (e) {
+    e.preventDefault();
+    let id = $("#recursos_id").val();
+    let name = $("#name").val();
+    let description = $("#description").val();
+    let category = $("#category").val();
+    let quantity = $("#cantidad").val();
+
+    let url = id ? "ajax/siniestros/siniestros_update.php" : "ajax/recursos/recursos_add.php";
+
+    $.post(url, {
+        id,
+        name,
+        description,
+        category,
+        quantity,
+    }, function (res) {
+        if (res.status === "success") {
+            
+            $("#modal-recursos").removeClass('active');
+            $("#recursos-form")[0].reset();
+            $("#recursos_id").val("");
+            //cargarRecursos();
+        } else {
+            alert(res.message);
+        }
+    }, "json");
+});
+
 
     // Guardar siniestro
     $("#siniestro-form").submit(function (e) {
@@ -297,14 +352,49 @@ $(document).ready(function () {
                     </div>
 
                     <div class="post-footer">
-                        <button class="join-btn">Quiero unirme</button>
+                        
+                        <div class="join-btn">
+                            Quiero unirme
+                            <div class="dropdown">
+                            
+                                <button class="btn-volu">Como voluntario</button>
+                                <button class="btn-don">Como donador</button>
+                                <button class="btn-don">Como voluntario y donador</button>
+                            </div>
+                        </div>
+
                         <span class="counter">0 voluntarios</span>
                     </div>
                 </div>
             `);
             });
         }, "json");
+        $("body").removeClass("login-register").addClass("main-page");
     }
+
+
+    function verperfil(){
+        $.get("ajax/usuarios/usuarios_gets.php", function (res) {
+            let tbody = $(".profile");
+            tbody.empty();
+            if (res) {
+            tbody.append(`<div id="avatar">
+                            <img src="img/perfil.jpg" alt="foto de perfil">
+                            <div class="user-info">
+                                <h2>
+                                 Nombre: ${res.full_name}</h2>
+                                <h2>Usuario: ${res.username}</h2>
+                                <h2>Tipo de usuario: ${res.is_admin == 1 ? "Administrador" : "Voluntario"}</h2>
+                                <p>Activa desde septiembre del 2024</p>
+                            </div>
+                        </div>`);
+                    }
+        }, "json");
+    }
+
+    $(".menu-item[data-section='profile-section']").click(function () {
+        verperfil();
+    });
 
     function cargarUsuarios() {
         $.get("ajax/usuarios/usuarios_list.php", function (res) {
@@ -327,6 +417,33 @@ $(document).ready(function () {
             });
         }, "json");
     }
+
+
+        function cargarRecursos() {
+        $.get("ajax/recursos/recursos_list.php", function (res) {
+            let tbody = $("#recursos-table tbody");
+            tbody.empty();
+            res.forEach(u => {
+                tbody.append(`
+                <tr>
+                    <td>${u.id}</td>
+                    <td>${u.name}</td>
+                    <td>${u.description}</td>
+                    <td>${u.category}</td>
+                    <td>${u.quantity}</td>
+                    <td>
+                        <button id="btn-edit-user" class="edit" data-id="${u.id}"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button id="btn-delete-user" class="delete" data-id="${u.id}"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `);
+            });
+        }, "json");
+    }
+
+    $(".menu-item[data-section='recursos']").click(function () {
+        cargarRecursos();
+    });
 
     $(".menu-item[data-section='usuarios']").click(function () {
         cargarUsuarios();
